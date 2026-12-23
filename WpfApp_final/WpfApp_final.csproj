@@ -13,6 +13,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="OxyPlot.Wpf" Version="2.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Resource Include="image01.png" />
   </ItemGroup>
 

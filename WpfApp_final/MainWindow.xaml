@@ -3,11 +3,12 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:oxy="http://oxyplot.org/wpf"
         xmlns:local="clr-namespace:WpfApp_final"
         mc:Ignorable="d"
         Title="台灣中油即時油價看板"
-        Height="720" Width="1120"
-        MinHeight="620" MinWidth="920"
+        Height="740" Width="1180"
+        MinHeight="640" MinWidth="960"
         WindowStartupLocation="CenterScreen"
         Background="#0F172A"
         Foreground="#F8FAFC"
@@ -48,7 +49,7 @@
             </Setter>
         </Style>
 
-        <!-- 油價卡片 Hover 樣式（深石板藍，加大內距） -->
+        <!-- 油價卡片 Hover 樣式（深石板藍） -->
         <Style x:Key="OilCardStyle" TargetType="Border">
             <Setter Property="Background" Value="#1E293B"/>
             <Setter Property="CornerRadius" Value="14"/>
@@ -85,7 +86,7 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <!-- Logo 區塊（上圖下字置中，放大至 72x72） -->
+                <!-- Logo 區塊（上圖下字置中，72x72） -->
                 <StackPanel Grid.Row="0" Margin="20,28,20,24" HorizontalAlignment="Center">
                     <Border Background="#FFFFFF" CornerRadius="14" Width="72" Height="72" Padding="6" HorizontalAlignment="Center">
                         <Image Source="/image01.png" Stretch="Uniform"/>
@@ -99,6 +100,7 @@
                     <Button x:Name="BtnNavDashboard" Content="📊  即時油價" Style="{StaticResource NavButtonStyle}" Background="#1E293B" Foreground="#FFFFFF" Click="NavButton_Click" Tag="0"/>
                     <Button x:Name="BtnNavCalculator" Content="🧮  油錢試算" Style="{StaticResource NavButtonStyle}" Click="NavButton_Click" Tag="1"/>
                     <Button x:Name="BtnNavTax" Content="🔍  稅捐分析" Style="{StaticResource NavButtonStyle}" Click="NavButton_Click" Tag="2"/>
+                    <Button x:Name="BtnNavStations" Content="📍  加油站查詢" Style="{StaticResource NavButtonStyle}" Click="NavButton_Click" Tag="3"/>
                 </StackPanel>
 
                 <!-- 底部狀態 -->
@@ -112,7 +114,7 @@
         <!-- ================= 右側內容區 ================= -->
         <TabControl x:Name="MainTabControl" Grid.Column="1" Background="Transparent" BorderThickness="0" Padding="0">
 
-            <!-- ========== 分頁 1：即時油價 + 月漲幅圖表 ========== -->
+            <!-- ========== 分頁 1：即時油價 + 月漲幅趨勢 ========== -->
             <TabItem Style="{StaticResource HiddenTabItemStyle}">
                 <Grid Margin="24,22,24,24">
                     <Grid.RowDefinitions>
@@ -121,7 +123,7 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <!-- 頂部資訊列（獨立色塊 Header Banner + 左側亮藍裝飾線） -->
+                    <!-- 頂部資訊列（Header Banner + 左側亮藍裝飾線） -->
                     <Border Grid.Row="0" Margin="8,0,8,22" CornerRadius="14" BorderBrush="#334155" BorderThickness="1" ClipToBounds="True">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
@@ -138,7 +140,6 @@
 
                                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="台灣中油即時油價" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
-                                    <!-- 次週牌價提示徽章（亮緋紅） -->
                                     <Border x:Name="BadgeNextWeek" Visibility="Collapsed" Background="#F43F5E" CornerRadius="6" Padding="8,3" Margin="12,0,0,0" VerticalAlignment="Center">
                                         <TextBlock Text="⚠ 已公告次週牌價" FontSize="12" FontWeight="Bold" Foreground="#FFFFFF"/>
                                     </Border>
@@ -162,9 +163,8 @@
                         </Border>
                     </Border>
 
-                    <!-- 上半部：4 張油價卡片（數字放大至 46） -->
+                    <!-- 4 張油價卡片 -->
                     <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,22">
-                        <!-- 92 無鉛（藍） -->
                         <Border x:Name="Card92" Style="{StaticResource OilCardStyle}" BorderBrush="#0EA5E9" MouseLeftButtonUp="OilCard_Click" Tag="92">
                             <StackPanel>
                                 <Border Background="#0C4A6E" CornerRadius="5" Padding="8,3" HorizontalAlignment="Left">
@@ -178,7 +178,6 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- 95 無鉛（黃） -->
                         <Border x:Name="Card95" Style="{StaticResource OilCardStyle}" MouseLeftButtonUp="OilCard_Click" Tag="95">
                             <StackPanel>
                                 <Border Background="#713F12" CornerRadius="5" Padding="8,3" HorizontalAlignment="Left">
@@ -192,7 +191,6 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- 98 無鉛（亮緋紅） -->
                         <Border x:Name="Card98" Style="{StaticResource OilCardStyle}" MouseLeftButtonUp="OilCard_Click" Tag="98">
                             <StackPanel>
                                 <Border Background="#881337" CornerRadius="5" Padding="8,3" HorizontalAlignment="Left">
@@ -206,7 +204,6 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- 超級柴油（綠） -->
                         <Border x:Name="CardDiesel" Style="{StaticResource OilCardStyle}" MouseLeftButtonUp="OilCard_Click" Tag="Diesel">
                             <StackPanel>
                                 <Border Background="#064E3B" CornerRadius="5" Padding="8,3" HorizontalAlignment="Left">
@@ -221,7 +218,7 @@
                         </Border>
                     </UniformGrid>
 
-                    <!-- 下半部：近 30 天月漲幅趨勢圖區（加大列高與字體） -->
+                    <!-- 下半部：近一個月油價紀錄 -->
                     <Border Grid.Row="2" Background="#1E293B" CornerRadius="14" Margin="8,0" Padding="20" BorderBrush="#334155" BorderThickness="1">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -296,86 +293,187 @@
                 </Grid>
             </TabItem>
 
-            <!-- ========== 分頁 3：稅捐分析 ========== -->
+            <!-- ========== 分頁 3：稅捐分析（含 OxyPlot 圓餅圖） ========== -->
             <TabItem Style="{StaticResource HiddenTabItemStyle}">
-                <Grid Margin="32,28">
-                    <StackPanel MaxWidth="760" HorizontalAlignment="Left">
-                        <!-- 標題與油品切換 -->
-                        <DockPanel Margin="0,0,0,20">
-                            <TextBlock Text="🔍 油價結構與稅捐分析" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
-                            <ComboBox x:Name="CmbTaxFuelType" Width="160" Height="36" FontSize="14"
-                                      SelectedIndex="1" HorizontalAlignment="Right"
-                                      SelectionChanged="TaxFuelType_Changed">
-                                <ComboBoxItem Content="92 無鉛汽油" Tag="92"/>
-                                <ComboBoxItem Content="95 無鉛汽油" Tag="95"/>
-                                <ComboBoxItem Content="98 無鉛汽油" Tag="98"/>
-                                <ComboBoxItem Content="超級柴油" Tag="Diesel"/>
-                            </ComboBox>
-                        </DockPanel>
+                <Grid Margin="32,26">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
 
-                        <!-- 視覺化堆疊橫條圖卡片 -->
-                        <Border Background="#1E293B" CornerRadius="14" Padding="24" Margin="0,0,0,18" BorderBrush="#334155" BorderThickness="1">
-                            <StackPanel>
-                                <DockPanel Margin="0,0,0,12">
-                                    <TextBlock x:Name="TxtTaxSummaryTitle" Text="每公升 95 無鉛汽油價格組成" FontSize="16" FontWeight="Bold"/>
-                                    <TextBlock x:Name="TxtTaxTotalPrice" Text="牌價：-- 元/L" FontSize="15" Foreground="#94A3B8" HorizontalAlignment="Right"/>
-                                </DockPanel>
+                    <!-- 標題與油品切換 -->
+                    <DockPanel Grid.Row="0" Margin="0,0,0,18">
+                        <TextBlock Text="🔍 油價結構與稅捐分析" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="CmbTaxFuelType" Width="170" Height="36" FontSize="14"
+                                  SelectedIndex="1" HorizontalAlignment="Right"
+                                  SelectionChanged="TaxFuelType_Changed">
+                            <ComboBoxItem Content="92 無鉛汽油" Tag="92"/>
+                            <ComboBoxItem Content="95 無鉛汽油" Tag="95"/>
+                            <ComboBoxItem Content="98 無鉛汽油" Tag="98"/>
+                            <ComboBoxItem Content="超級柴油" Tag="Diesel"/>
+                        </ComboBox>
+                    </DockPanel>
 
-                                <!-- 用 Grid 三欄比例做橫向堆疊長條圖 -->
-                                <Border CornerRadius="8" ClipToBounds="True" Height="34" Background="#0F172A">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition x:Name="ColBarCost" Width="70*"/>
-                                            <ColumnDefinition x:Name="ColBarExcise" Width="25*"/>
-                                            <ColumnDefinition x:Name="ColBarVat" Width="5*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Border Grid.Column="0" Background="#0EA5E9"/>
-                                        <Border Grid.Column="1" Background="#F59E0B"/>
-                                        <Border Grid.Column="2" Background="#F43F5E"/>
-                                    </Grid>
-                                </Border>
+                    <!-- 橫向堆疊長條圖 -->
+                    <Border Grid.Row="1" Background="#1E293B" CornerRadius="14" Padding="20" Margin="0,0,0,16" BorderBrush="#334155" BorderThickness="1">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,12">
+                                <TextBlock x:Name="TxtTaxSummaryTitle" Text="每公升 95 無鉛汽油價格組成" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock x:Name="TxtTaxTotalPrice" Text="牌價：-- 元/L" FontSize="15" Foreground="#94A3B8" HorizontalAlignment="Right"/>
+                            </DockPanel>
 
-                                <!-- 圖例說明 -->
-                                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                                    <Rectangle Width="12" Height="12" Fill="#0EA5E9" RadiusX="3" RadiusY="3" Margin="0,0,6,0"/>
-                                    <TextBlock Text="油品成本（未稅）" FontSize="13" Foreground="#CBD5E1" Margin="0,0,20,0"/>
+                            <Border CornerRadius="8" ClipToBounds="True" Height="30" Background="#0F172A">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition x:Name="ColBarCost" Width="70*"/>
+                                        <ColumnDefinition x:Name="ColBarExcise" Width="25*"/>
+                                        <ColumnDefinition x:Name="ColBarVat" Width="5*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Background="#0EA5E9"/>
+                                    <Border Grid.Column="1" Background="#F59E0B"/>
+                                    <Border Grid.Column="2" Background="#F43F5E"/>
+                                </Grid>
+                            </Border>
 
-                                    <Rectangle Width="12" Height="12" Fill="#F59E0B" RadiusX="3" RadiusY="3" Margin="0,0,6,0"/>
-                                    <TextBlock Text="貨物稅" FontSize="13" Foreground="#CBD5E1" Margin="0,0,20,0"/>
-
-                                    <Rectangle Width="12" Height="12" Fill="#F43F5E" RadiusX="3" RadiusY="3" Margin="0,0,6,0"/>
-                                    <TextBlock Text="營業稅" FontSize="13" Foreground="#CBD5E1"/>
-                                </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <Rectangle Width="12" Height="12" Fill="#0EA5E9" RadiusX="3" RadiusY="3" Margin="0,0,6,0"/>
+                                <TextBlock Text="油品成本（未稅）" FontSize="13" Foreground="#CBD5E1" Margin="0,0,20,0"/>
+                                <Rectangle Width="12" Height="12" Fill="#F59E0B" RadiusX="3" RadiusY="3" Margin="0,0,6,0"/>
+                                <TextBlock Text="貨物稅" FontSize="13" Foreground="#CBD5E1" Margin="0,0,20,0"/>
+                                <Rectangle Width="12" Height="12" Fill="#F43F5E" RadiusX="3" RadiusY="3" Margin="0,0,6,0"/>
+                                <TextBlock Text="營業稅" FontSize="13" Foreground="#CBD5E1"/>
                             </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 下半部：左邊三張卡片 + 右邊 OxyPlot 圓餅圖 -->
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="1.2*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Stretch">
+                            <Border Background="#1E293B" CornerRadius="14" Padding="18" Margin="0,0,0,12" BorderBrush="#0EA5E9" BorderThickness="4,0,0,0">
+                                <DockPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="未稅油品成本" FontSize="13" Foreground="#94A3B8"/>
+                                        <TextBlock x:Name="TxtTaxBasePct" Text="佔比 --%" FontSize="12" Foreground="#64748B" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="TxtTaxBaseCost" Text="-- 元" FontSize="26" FontWeight="Bold" Foreground="#38BDF8" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Border>
+
+                            <Border Background="#1E293B" CornerRadius="14" Padding="18" Margin="0,0,0,12" BorderBrush="#F59E0B" BorderThickness="4,0,0,0">
+                                <DockPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="貨物稅" FontSize="13" Foreground="#94A3B8"/>
+                                        <TextBlock x:Name="TxtTaxExcisePct" Text="佔比 --%" FontSize="12" Foreground="#64748B" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="TxtTaxExcise" Text="-- 元" FontSize="26" FontWeight="Bold" Foreground="#FBBF24" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Border>
+
+                            <Border Background="#1E293B" CornerRadius="14" Padding="18" BorderBrush="#F43F5E" BorderThickness="4,0,0,0">
+                                <DockPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="營業稅" FontSize="13" Foreground="#94A3B8"/>
+                                        <TextBlock x:Name="TxtTaxVatPct" Text="佔比 --%" FontSize="12" Foreground="#64748B" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="TxtTaxVat" Text="-- 元" FontSize="26" FontWeight="Bold" Foreground="#FB7185" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- OxyPlot 圓餅圖 -->
+                        <Border Grid.Column="1" Background="#1E293B" CornerRadius="14" Padding="16" BorderBrush="#334155" BorderThickness="1">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="稅捐結構圓餅圖 (OxyPlot)" FontSize="14" FontWeight="Bold" Foreground="#CBD5E1" Margin="4,0,0,6"/>
+                                <oxy:PlotView x:Name="TaxPiePlot" Grid.Row="1" Background="Transparent"/>
+                            </Grid>
                         </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
 
-                        <!-- 三張細項數字卡片 -->
-                        <UniformGrid Columns="3">
-                            <Border Background="#1E293B" CornerRadius="14" Padding="20" Margin="0,0,10,0" BorderBrush="#0EA5E9" BorderThickness="0,3,0,0">
-                                <StackPanel>
-                                    <TextBlock Text="未稅油品成本" FontSize="13" Foreground="#94A3B8"/>
-                                    <TextBlock x:Name="TxtTaxBaseCost" Text="-- 元" FontSize="28" FontWeight="Bold" Foreground="#38BDF8" Margin="0,8,0,4"/>
-                                    <TextBlock x:Name="TxtTaxBasePct" Text="佔比 --%" FontSize="13" Foreground="#94A3B8"/>
-                                </StackPanel>
-                            </Border>
+            <!-- ========== 分頁 4：加油站查詢 + 匯出所選站點 (CSV) ========== -->
+            <TabItem Style="{StaticResource HiddenTabItemStyle}">
+                <Grid Margin="28,24">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
 
-                            <Border Background="#1E293B" CornerRadius="14" Padding="20" Margin="5,0,5,0" BorderBrush="#F59E0B" BorderThickness="0,3,0,0">
-                                <StackPanel>
-                                    <TextBlock Text="貨物稅" FontSize="13" Foreground="#94A3B8"/>
-                                    <TextBlock x:Name="TxtTaxExcise" Text="-- 元" FontSize="28" FontWeight="Bold" Foreground="#FBBF24" Margin="0,8,0,4"/>
-                                    <TextBlock x:Name="TxtTaxExcisePct" Text="佔比 --%" FontSize="13" Foreground="#94A3B8"/>
-                                </StackPanel>
-                            </Border>
+                    <!-- 標題與匯出按鈕 -->
+                    <DockPanel Grid.Row="0" Margin="0,0,0,16">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="📍 全台中油加油站查詢" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtStationCount" Text="載入中..." FontSize="13" Foreground="#94A3B8" VerticalAlignment="Center" Margin="14,4,0,0"/>
+                        </StackPanel>
 
-                            <Border Background="#1E293B" CornerRadius="14" Padding="20" Margin="10,0,0,0" BorderBrush="#F43F5E" BorderThickness="0,3,0,0">
-                                <StackPanel>
-                                    <TextBlock Text="營業稅" FontSize="13" Foreground="#94A3B8"/>
-                                    <TextBlock x:Name="TxtTaxVat" Text="-- 元" FontSize="28" FontWeight="Bold" Foreground="#FB7185" Margin="0,8,0,4"/>
-                                    <TextBlock x:Name="TxtTaxVatPct" Text="佔比 --%" FontSize="13" Foreground="#94A3B8"/>
-                                </StackPanel>
-                            </Border>
-                        </UniformGrid>
-                    </StackPanel>
+                        <Button x:Name="BtnExportSelected" Content="💾 匯出所選站點 (CSV)" Padding="16,9" FontSize="13" FontWeight="SemiBold"
+                                Background="#10B981" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand" HorizontalAlignment="Right"
+                                Click="BtnExportSelected_Click">
+                            <Button.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="8"/>
+                                </Style>
+                            </Button.Resources>
+                        </Button>
+                    </DockPanel>
+
+                    <!-- 篩選列 -->
+                    <Border Grid.Row="1" Background="#1E293B" CornerRadius="12" Padding="16,12" Margin="0,0,0,16" BorderBrush="#334155" BorderThickness="1">
+                        <WrapPanel VerticalAlignment="Center">
+                            <TextBlock Text="縣市：" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
+                            <ComboBox x:Name="CmbCity" Width="120" Height="32" Margin="0,0,16,0" SelectionChanged="CityFilter_Changed"/>
+
+                            <TextBlock Text="鄉鎮區：" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
+                            <ComboBox x:Name="CmbDistrict" Width="120" Height="32" Margin="0,0,16,0" SelectionChanged="StationFilter_Changed"/>
+
+                            <TextBlock Text="關鍵字：" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
+                            <TextBox x:Name="TxtStationSearch" Width="160" Height="32" VerticalContentAlignment="Center"
+                                     Background="#0F172A" Foreground="#F8FAFC" BorderBrush="#334155" Padding="6,0" Margin="0,0,16,0"
+                                     TextChanged="StationFilter_Changed"/>
+
+                            <CheckBox x:Name="ChkSelfService" Content="僅顯示刷卡自助" Foreground="#F8FAFC" VerticalAlignment="Center"
+                                      Checked="StationFilter_Changed" Unchecked="StationFilter_Changed"/>
+                        </WrapPanel>
+                    </Border>
+
+                    <!-- 加油站清單（含勾選欄位） -->
+                    <Border Grid.Row="2" Background="#1E293B" CornerRadius="14" Padding="14" BorderBrush="#334155" BorderThickness="1">
+                        <DataGrid x:Name="StationDataGrid" AutoGenerateColumns="False" CanUserAddRows="False"
+                                  Background="Transparent" Foreground="#F8FAFC" BorderThickness="0"
+                                  RowBackground="#0F172A" AlternatingRowBackground="#162033"
+                                  RowHeight="38" FontSize="13"
+                                  GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#1E293B"
+                                  HeadersVisibility="Column">
+                            <DataGrid.ColumnHeaderStyle>
+                                <Style TargetType="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="#1E293B"/>
+                                    <Setter Property="Foreground" Value="#94A3B8"/>
+                                    <Setter Property="Padding" Value="10,8"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                </Style>
+                            </DataGrid.ColumnHeaderStyle>
+                            <DataGrid.Columns>
+                                <DataGridCheckBoxColumn Header="選取" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="54"/>
+                                <DataGridTextColumn Header="站名" Binding="{Binding StationName}" Width="140" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="縣市" Binding="{Binding City}" Width="80" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="鄉鎮區" Binding="{Binding District}" Width="85" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="地址" Binding="{Binding Address}" Width="*" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="電話" Binding="{Binding Phone}" Width="120" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="自助" Binding="{Binding SelfServiceText}" Width="64" IsReadOnly="True"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
                 </Grid>
             </TabItem>
         </TabControl>
